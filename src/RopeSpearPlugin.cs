@@ -18,7 +18,7 @@ public sealed class RopeSpearPlugin : BaseUnityPlugin
 {
     public const string ModId = "tuanzi.ropespear";
     public const string ModName = "RopeSpear";
-    public const string Version = "0.3.8";
+    public const string Version = "0.3.9";
 
     private static bool contentRegistered;
     private bool _enabled;
@@ -79,17 +79,23 @@ public sealed class RopeSpearPlugin : BaseUnityPlugin
         if (self.owner is Player player && !player.inShortcut && player.grasps?.Length >= 2
             && self.hands?.Length >= 2 && !player.slatedForDeletetion)
         {
-            int index = player.grasps[0]?.grabbed is RopeSpear ? 1 :
-                player.grasps[1]?.grabbed is RopeSpear ? 0 : -1;
+            bool active = RopeSpear.TryGetDrawingHand(player, Mathf.Clamp01(t), out int index, out Vector2 position);
+            if (!active)
+            {
+                index = player.grasps[0]?.grabbed is RopeSpear ? 1 :
+                    player.grasps[1]?.grabbed is RopeSpear ? 0 : -1;
+                if (index >= 0)
+                    position = RopeSpearDecoration.RestHand(player, index, Mathf.Clamp01(t));
+            }
             if (index >= 0 && player.grasps[index] == null && self.hands[index] is { } hand
-                && hand.mode == Limb.Mode.Retracted)
+                && (active || hand.mode == Limb.Mode.Retracted))
             {
                 var old = hand.pos;
                 var last = hand.lastPos;
                 var mode = hand.mode;
                 try
                 {
-                    hand.pos = hand.lastPos = RopeSpearDecoration.RestHand(player,index,Mathf.Clamp01(t));
+                    hand.pos = hand.lastPos = position;
                     hand.mode = Limb.Mode.HuntAbsolutePosition;
                     orig(self,leaser,camera,t,camPos);
                 }

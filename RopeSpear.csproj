@@ -9,7 +9,7 @@
     <AssemblyName>RopeSpear</AssemblyName>
     <!-- 保留程序集身份；文件版本与第一方插件版本对应。 -->
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>0.3.8.0</FileVersion>
+    <FileVersion>0.3.9.0</FileVersion>
     <RootNamespace>Tuanzi.RopeSpear</RootNamespace>
     <OutputPath>$(MSBuildThisFileDirectory)artifacts\bin\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>

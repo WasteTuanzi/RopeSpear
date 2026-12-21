@@ -81,7 +81,7 @@ public sealed class RopeTether
     /// <summary>绳头的实际连接点，默认是 Tip.firstChunk.pos。</summary>
     public Func<Vector2>? TipAnchor;
 
-    /// <summary>投掷手索引，用于联机快照；255 代表未知。</summary>
+    /// <summary>发射端持绳手索引（0/1），用于联机快照；255 代表未知。</summary>
     public byte OwnerHandIndex { get; set; } = 255;
     /// <summary>当前附着点世界坐标。</summary>
     public Vector2 AttachPos { get; private set; }

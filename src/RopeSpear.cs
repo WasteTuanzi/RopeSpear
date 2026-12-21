@@ -48,6 +48,8 @@ public class RopeSpear : Spear
 
     /// <summary>投出这把矛的那只手（-1 = 未知）。投出后 grasp 已释放，必须缓存。</summary>
     private int _throwHand = -1;
+    private int _ropeHand = -1;
+    private static readonly Vector2[] HandRenderPath = new Vector2[RopeSecondaryVisual.Capacity];
 
     /// <summary>本帧绳张力施加在矛尾上的力（由 RopeTether.TipForce 汇总）。</summary>
     private Vector2 _tipForce;
@@ -696,7 +698,7 @@ public class RopeSpear : Spear
             || (RopeTetherState)snap.State is not (RopeTetherState.Flying or RopeTetherState.Attached
                 or RopeTetherState.Reeling or RopeTetherState.Dragging)) return;
         var owner = spear.thrownBy as Player;
-        spear._throwHand = snap.HandIndex == 255 ? -1 : snap.HandIndex;
+        spear._throwHand = -1;
         spear._owner = owner;
         spear.StartTether(owner, remote: true, remoteOrigin: snap.Origin);
     }
@@ -711,6 +713,7 @@ public class RopeSpear : Spear
         // 所以 _owner 必须在这里落盘，否则 Update 首帧会因 _owner == null 把绳子清掉，
         // 表现为「第一次投掷没绳、捡起来再投才有」。
         if (owner is not null) _owner = owner;
+        _ropeHand = _throwHand is 0 or 1 ? 1 - _throwHand : 1;
 
         _weaponConfig = CreateConfig();
         if (!remote) FitShaft();
@@ -722,7 +725,7 @@ public class RopeSpear : Spear
         Tether.CanCatch = () => _owner != null && _owner.room == room && _owner.FreeHand() >= 0
             && Vector2.Distance(firstChunk.pos, _owner.mainBodyChunk.pos) < 49f
             && ClearLine(firstChunk.pos, _owner.mainBodyChunk.pos, 2f);
-        Tether.OwnerHandIndex = _throwHand < 0 ? (byte)255 : (byte)_throwHand;
+        Tether.OwnerHandIndex = (byte)_ropeHand;
         Tether.OwnerBodyChunk = () => _owner is not null && _owner.room == room ? _owner.mainBodyChunk : null;
         Tether.BeforeStateUpdate = UpdateTetherState;
         Tether.BeforeRopeSolve = UpdateTetherPose;
@@ -952,24 +955,16 @@ public class RopeSpear : Spear
         }
     }
 
-    /// <summary>发射端 = 投掷那只手的世界坐标（PlayerGraphics.hands[i].pos 是唯一可靠来源）。</summary>
+    /// <summary>发射端为持绳手的位置，空手时采用与手臂绘制相同的握绳姿态。</summary>
     private Vector2 OwnerPos()
     {
         var player = _owner ?? (thrownBy as Player);
         if (player is null || player.slatedForDeletetion || player.room != room
             || player.inShortcut || player.enteringShortCut is not null)
             return Tether?.Origin ?? _lastSameRoomOrigin ?? firstChunk.pos;
-        Vector2 origin = player.mainBodyChunk.pos;
-        if (player.graphicsModule is PlayerGraphics gfx && gfx.hands is not null)
-        {
-            int i = _throwHand;
-            if (i < 0 || i >= gfx.hands.Length) i = ResolveThrowHand(player);
-            if (i >= 0 && i < gfx.hands.Length)
-            {
-                var hand = gfx.hands[i].pos;
-                if (Finite(hand) && (hand - origin).sqrMagnitude < 70f * 70f) origin = hand;
-            }
-        }
+        _ropeHand = RopeSpearDecoration.SelectRopeHand(player, _ropeHand);
+        if (Tether is not null) Tether.OwnerHandIndex = (byte)_ropeHand;
+        Vector2 origin = RopeSpearDecoration.ActiveHandPosition(player, _ropeHand);
         // 手的动画偶尔伸进墙里，沿手臂找离手最近且留有绳宽的连接点。
         var shoulder = player.mainBodyChunk.pos;
         float radius = (Tether?.Config ?? _weaponConfig).Thickness + (Tether?.Config ?? _weaponConfig).WrapPadding + 0.08f;
@@ -992,6 +987,31 @@ public class RopeSpear : Spear
         }
         _lastSameRoomOrigin = origin;
         return origin;
+    }
+
+    // Both renderers consume the same certified/interpolated path. In a suspended
+    // frame keep the last origin so the hand does not jump to the head.
+    internal static bool TryGetDrawingHand(Player player, float timeStacker, out int hand, out Vector2 position)
+    {
+        foreach (var tether in RopeSyncBridge.ActiveForDrawing)
+        {
+            if (tether.Tip is not RopeSpear spear || !tether.IsActive || tether.Room != player.room
+                || spear.slatedForDeletetion || tether.State == RopeTetherState.Reeling
+                || !ReferenceEquals(spear._owner ?? spear.thrownBy as Player, player)) continue;
+            int index = tether.OwnerHandIndex;
+            if (index < 0 || index > 1 || player.grasps[index] != null) continue;
+            var visual = tether.Visual;
+            Vector2 origin = tether.Origin;
+            if (visual != null && visual.CopySecondaryRenderPath(HandRenderPath, timeStacker) >= 2)
+                origin = HandRenderPath[0];
+            if (!Finite(origin) || (origin-player.mainBodyChunk.pos).sqrMagnitude > 70f*70f) continue;
+            hand = index;
+            position = origin;
+            return true;
+        }
+        hand = -1;
+        position = default;
+        return false;
     }
 
     /// <summary>找握着这把矛的手；投出后 grasp 已释放时退回空手。</summary>

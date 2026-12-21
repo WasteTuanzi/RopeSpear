@@ -64,6 +64,7 @@ public static class RopeSyncBridge
     public static bool IsLocal(PhysicalObject po) => IsLocalOverride?.Invoke(po) ?? true;
 
     public static IEnumerable<RopeTether> All => new List<RopeTether>(Active.Values);
+    internal static Dictionary<PhysicalObject, RopeTether>.ValueCollection ActiveForDrawing => Active.Values;
 
     /// <summary>房间不再更新时也能移除已销毁/抽象化/换房间的物体，避免静态表保活。</summary>
     internal static void PruneStale()

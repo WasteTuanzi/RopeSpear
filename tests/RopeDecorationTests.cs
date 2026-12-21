@@ -22,6 +22,7 @@ public static class RopeDecorationTests
             yield return ("decoration-production-default-index-captured-once", DefaultIndex);
             yield return ("decoration-production-unheld-poses-active-long-rope-short-tail", PosesAndLongRope);
             yield return ("decoration-resting-hand", RestingHand);
+            yield return ("decoration-active-rope-hand", ActiveRopeHand);
             yield return ("decoration-production-grasp-zero-one-other-hand", HeldHands);
             yield return ("decoration-production-hand-switch-other-item-read-only", SwitchHands);
             yield return ("decoration-production-hand-grasp-bidirectional-stale-invalid", InvalidGrasps);
@@ -232,6 +233,26 @@ public static class RopeDecorationTests
             Visible(f);
             RecordedTail(f, Frame(new Vector2(100, 200), Vector2.up, 0.5f, 52), Vector2.zero);
             Require(f.Leaser.sprites!.Length == 4, "姿态切换追加了手连或缠绕");
+        }
+    }
+
+    private static void ActiveRopeHand()
+    {
+        foreach (int throwingHand in new[] { 0, 1 })
+        {
+            var f = new Fixture(baseCount: 3);
+            var player = f.Hold(throwingHand);
+            var graphics = (PlayerGraphics)player.graphicsModule!;
+            int ropeHand = 1 - throwingHand;
+            Require(RopeSpearDecoration.SelectRopeHand(player, ropeHand) == ropeHand, "rope hand not retained");
+            var hand = graphics.hands![ropeHand]!;
+            hand.pos = hand.lastPos = player.firstChunk.pos;
+            hand.mode = Limb.Mode.Retracted;
+            var expected = RopeSpearDecoration.RestHand(player, ropeHand, 1f);
+            Point(RopeSpearDecoration.ActiveHandPosition(player, ropeHand), expected);
+            player.grasps[ropeHand] = player.grasps[throwingHand];
+            player.grasps[throwingHand] = null;
+            Require(RopeSpearDecoration.SelectRopeHand(player, ropeHand) == throwingHand, "rope hand not transferred");
         }
     }
 

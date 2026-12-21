@@ -171,6 +171,27 @@ public sealed class RopeSpearDecoration
         return center - up * 6f + new Vector2(up.y,-up.x) * (index == 0 ? -7f : 7f);
     }
 
+    // Keep the hand that already holds the rope. If it takes an item,
+    // transfer the rope to the other free hand without changing grasps.
+    internal static int SelectRopeHand(Player player, int preferred)
+    {
+        int hand = preferred == 0 ? 0 : 1;
+        if (player.grasps is not { Length: >= 2 }) return hand;
+        return player.grasps[hand] != null && player.grasps[1-hand] == null ? 1-hand : hand;
+    }
+
+    internal static Vector2 ActiveHandPosition(Player player, int hand)
+    {
+        if (player.grasps is { Length: >= 2 } && player.grasps[hand] != null
+            && player.graphicsModule is PlayerGraphics graphics
+            && graphics.hands != null && hand < graphics.hands.Length
+            && graphics.hands[hand] is { } occupied
+            && RopeDecorationGeometry.Finite(occupied.pos)
+            && (occupied.pos-player.firstChunk.pos).sqrMagnitude < 70f*70f)
+            return occupied.pos;
+        return RestHand(player, hand, 1f);
+    }
+
     private static bool TryOtherHand(Spear spear, float t, Vector2 tail, float maxDistance, out Vector2 position)
     {
         position = default;
