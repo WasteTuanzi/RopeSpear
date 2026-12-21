@@ -1,0 +1,5 @@
+Tuanzi.RopeSpear-name|Rope Spear
+Tuanzi.RopeSpear-description|Press pickup after throwing to reel in the spear. The rope sags, wraps around terrain and pulls on the tail without moving the player. Requires Fisobs. Use matching versions on all Rain Meadow clients.
+RopeSpear|Rope Spear
+Reel In|Reel In
+Rope Length|Rope Length

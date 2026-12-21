@@ -1,0 +1,5 @@
+Tuanzi.RopeSpear-name|绳索矛
+Tuanzi.RopeSpear-description|投出绳索矛后按拾取键收线。绳子会自然下垂、绕过墙角，拉力作用在矛尾，玩家不受牵引。<LINE>需要 Fisobs。雨甸联机时请所有玩家启用相同版本。<LINE>包含 RopeBase.dll 与 RopeSpear.dll。
+RopeSpear|绳索矛
+Reel In|收回
+Rope Length|绳长

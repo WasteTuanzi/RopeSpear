@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>RopeSpear</AssemblyName>
+    <!-- 保留程序集身份；文件版本与第一方插件版本对应。 -->
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>0.3.8.0</FileVersion>
+    <RootNamespace>Tuanzi.RopeSpear</RootNamespace>
+    <OutputPath>$(MSBuildThisFileDirectory)artifacts\bin\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RainWorldDir Condition="'$(RainWorldDir)' == ''">F:/Steam/steamapps/common/Rain World</RainWorldDir>
+    <FisobsDll Condition="'$(FisobsDll)' == ''">$(RainWorldDir)/../../workshop/content/312520/2920541687/newest/plugins/Fisobs.dll</FisobsDll>
+    <RainMeadowDll Condition="'$(RainMeadowDll)' == ''">$(RainWorldDir)/../../workshop/content/312520/3388224007/plugins/Rain Meadow.dll</RainMeadowDll>
+    <RainWorldModsDir>$(RainWorldDir)\RainWorld_Data\StreamingAssets\mods\RopeSpear</RainWorldModsDir>
+    <!-- 默认只构建，不再因为开发构建意外覆盖正在测试的游戏安装。 -->
+    <DeployToGame Condition="'$(DeployToGame)' == ''">false</DeployToGame>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp"><HintPath>$(RainWorldDir)\RainWorld_Data\Managed\Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Assembly-CSharp-firstpass"><HintPath>$(RainWorldDir)\RainWorld_Data\Managed\Assembly-CSharp-firstpass.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx"><HintPath>$(RainWorldDir)\BepInEx\core\BepInEx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Rain Meadow"><HintPath>$(RainMeadowDll)</HintPath><Private>false</Private></Reference>
+    <Reference Include="Fisobs"><HintPath>$(FisobsDll)</HintPath><Private>false</Private></Reference>
+    <Reference Include="HOOKS-Assembly-CSharp"><HintPath>$(RainWorldDir)\BepInEx\plugins\HOOKS-Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="MonoMod.RuntimeDetour"><HintPath>$(RainWorldDir)\BepInEx\core\MonoMod.RuntimeDetour.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Mono.Cecil"><HintPath>$(RainWorldDir)\BepInEx\core\Mono.Cecil.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="MonoMod.Utils"><HintPath>$(RainWorldDir)\BepInEx\core\MonoMod.Utils.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(RainWorldDir)\RainWorld_Data\Managed\UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(RainWorldDir)\RainWorld_Data\Managed\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(RainWorldDir)\RainWorld_Data\Managed\UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ImageConversionModule"><HintPath>$(RainWorldDir)\RainWorld_Data\Managed\UnityEngine.ImageConversionModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Mathematics"><HintPath>$(RainWorldDir)\RainWorld_Data\Managed\Unity.Mathematics.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="library\RopeBase.csproj"><Private>false</Private></ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="src\**\*.cs" />
+    <!-- 通用实现只在 RopeBase 中编译，内容程序集通过类型转发保持旧定位。 -->
+    <Compile Remove="src\RopeRuntime.cs;src\RopeHandle.cs;src\RopeTether.cs;src\RopeTetherConfig.cs;src\RopeSyncBridge.cs;src\RopeSyncSnapshot.cs;src\TerrainRope.cs;src\SoftRopeVisual.cs;src\RopeRouteCore.cs;src\RopeCollisionGeometry.cs;src\RoomRopeCollisionWorld.cs;src\RopeSecondaryVisual.cs;src\RopeRenderer.cs;src\RopeDebugOverlay.cs;src\RopeReelVisualPath.cs;src\RopeReelEffect.cs;src\RopeTipMotionGuard.cs" />
+    <!-- 固定墙顶点绳路：旧粒子核心与阻挡格附近扫描角点栈不进入运行时。
+         RopeRouteCore已重写，只允许真实外轮廓顶点，不再含裁剪交点路线。 -->
+    <Compile Remove="src\RopePhysicsCore.cs;src\RopeSpearOptions.cs;src\RopeTuning.cs;src\DebugSpawn.cs" />
+    <Compile Remove="src\RopeWrapSolver.cs" />
+    <None Include="mod\**\*.*" />
+  </ItemGroup>
+  <!-- 只有显式 DeployToGame=true 才部署；必须同时安装基础库和内容程序集。 -->
+  <Target Name="DeployToModFolder" AfterTargets="Build" Condition="'$(DeployToGame)' == 'true' and Exists('$(RainWorldDir)\RainWorld_Data')">
+    <MakeDir Directories="$(RainWorldModsDir)\plugins" />
+    <ItemGroup><ModContent Include="$(MSBuildThisFileDirectory)mod\**\*.*" /></ItemGroup>
+    <Copy SourceFiles="$(TargetPath);$(OutputPath)RopeBase.dll" DestinationFolder="$(RainWorldModsDir)\plugins" OverwriteReadOnlyFiles="true" />
+    <Copy SourceFiles="@(ModContent)" DestinationFiles="$(RainWorldModsDir)\%(RecursiveDir)%(Filename)%(Extension)" OverwriteReadOnlyFiles="true" ContinueOnError="WarnAndContinue" />
+  </Target>
+</Project>

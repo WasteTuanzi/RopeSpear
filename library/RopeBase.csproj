@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>RopeBase</AssemblyName>
+    <RootNamespace>Tuanzi.RopeSpear</RootNamespace>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.8.0</FileVersion>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <OutputPath>$(MSBuildThisFileDirectory)..\artifacts\bin\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <RainWorldDir Condition="'$(RainWorldDir)' == ''">F:/Steam/steamapps/common/Rain World</RainWorldDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp"><HintPath>$(RainWorldDir)\RainWorld_Data\Managed\Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Assembly-CSharp-firstpass"><HintPath>$(RainWorldDir)\RainWorld_Data\Managed\Assembly-CSharp-firstpass.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(RainWorldDir)\RainWorld_Data\Managed\UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(RainWorldDir)\RainWorld_Data\Managed\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="AssemblyInfo.cs" />
+    <Compile Include="../src/RopeRuntime.cs" />
+    <Compile Include="../src/RopeHandle.cs" />
+    <Compile Include="../src/RopeTether.cs" />
+    <Compile Include="../src/RopeTetherConfig.cs" />
+    <Compile Include="../src/RopeSyncBridge.cs" />
+    <Compile Include="../src/RopeSyncSnapshot.cs" />
+    <Compile Include="../src/TerrainRope.cs" />
+    <Compile Include="../src/SoftRopeVisual.cs" />
+    <Compile Include="../src/RopeRouteCore.cs" />
+    <Compile Include="../src/RopeCollisionGeometry.cs" />
+    <Compile Include="../src/RoomRopeCollisionWorld.cs" />
+    <Compile Include="../src/RopeSecondaryVisual.cs" />
+    <Compile Include="../src/RopeRenderer.cs" />
+    <Compile Include="../src/RopeDebugOverlay.cs" />
+    <Compile Include="../src/RopeReelVisualPath.cs" />
+    <Compile Include="../src/RopeReelEffect.cs" />
+    <Compile Include="../src/RopeTipMotionGuard.cs" Condition="Exists('../src/RopeTipMotionGuard.cs')" />
+  </ItemGroup>
+</Project>

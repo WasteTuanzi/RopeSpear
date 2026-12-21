@@ -1,0 +1,41 @@
+[h1]绳索矛 / Rope Spear[/h1]
+
+为雨世界添加可回收的绳索矛，同时为其他模组提供可复用的绳索基础库。
+
+[h2]玩法[/h2]
+[list]
+[*]投出绳矛后，绳索会连接玩家和矛尾。按拾取键开始回收。
+[*]松弛时自然下垂，绷紧时拉动矛，并与墙面、斜坡和凸角发生交互。
+[*]矛可以沿地形绕回，持续卡死时绳索会断开。绳索的拉力和力矩作用于矛。
+[*]内置一把标准绳索矛，可在沙盒物品栏中找到。
+[/list]
+
+[h2]模组开发者[/h2]
+想为自己的物品添加绳索？继承 RopeSpear 并覆盖 CreateConfig() 即可定义绳长、回收速度、拉力、碰撞、颜色、贴图和 shader 等参数。也可以通过 RopeBase 单独为其他物品建立绳索连接。
+
+[url=https://github.com/WasteTuanzi/RopeSpear]GitHub 源码及开发者教程[/url]（MIT）
+
+[h2]依赖与联机[/h2]
+需要 Fisobs。包含 Rain Meadow 同步适配，联机时所有玩家需安装相同版本的本模组及相关物品模组。目前双客户端实际联机仍待验证。
+
+[hr][/hr]
+[h1]Rope Spear[/h1]
+
+Adds a retractable rope spear to Rain World and provides a reusable rope library for other mods.
+
+[h2]Gameplay[/h2]
+[list]
+[*]Throw a rope spear to establish the tether. Press the pickup button to reel it in.
+[*]The rope sags when slack, pulls the spear when taut, and interacts with solid terrain, slopes and corners.
+[*]The spear can be pulled around obstacles. The rope can break if it remains jammed under tension. Tension and torque act on the spear.
+[*]A standard rope spear is included and can be found in the Sandbox item selection.
+[/list]
+
+[h2]For mod developers[/h2]
+Subclass RopeSpear and override CreateConfig() to customize rope length, reeling speed, forces, collision, color, texture and shader. For other physical objects, use the standalone RopeBase API.
+
+[url=https://github.com/WasteTuanzi/RopeSpear]GitHub source code and developer guide[/url] (MIT)
+
+[h2]Requirements and multiplayer[/h2]
+Requires Fisobs. Includes Rain Meadow state synchronization support. All players should use matching versions of this mod and any dependent item mods. Live two-client multiplayer testing is still pending.
+

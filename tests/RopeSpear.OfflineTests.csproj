@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RestoreSources></RestoreSources>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Vector2Stub.cs" />
+    <Compile Include="GameWorldStub.cs" />
+    <Compile Include="RoomAdapterTests.cs" />
+    <Compile Include="RopeRouteTests.cs" />
+    <Compile Include="RopeFixedVertexTests.cs" />
+    <Compile Include="RopeVisualRenderingTests.cs" />
+    <Compile Include="RopeReelVisualTests.cs" />
+    <Compile Include="RopeSecondaryVisualTests.cs" />
+    <Compile Include="RopeRouteRoomTests.cs" />
+    <Compile Include="RopeRouteRuntimeTests.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="../src/RoomRopeCollisionWorld.cs" Link="Production/RoomRopeCollisionWorld.cs" />
+    <Compile Include="../src/RopeTetherConfig.cs" Link="Production/RopeTetherConfig.cs" />
+    <Compile Include="../src/RopeRuntime.cs" Link="Production/RopeRuntime.cs" />
+    <Compile Include="../src/RopeHandle.cs" Link="Production/RopeHandle.cs" />
+    <Compile Include="RopeBaseApiTests.cs" Condition="Exists('RopeBaseApiTests.cs')" />
+    <Compile Include="RopeDecorationTests.cs" Condition="Exists('RopeDecorationTests.cs')" />
+    <Compile Include="../src/RopeDecorationGeometry.cs" Link="Production/RopeDecorationGeometry.cs" Condition="Exists('../src/RopeDecorationGeometry.cs')" />
+    <Compile Include="../src/RopeSpearDecoration.cs" Link="Production/RopeSpearDecoration.cs" />
+    <Compile Include="../src/RopeTipMotionGuard.cs" Link="Production/RopeTipMotionGuard.cs" Condition="Exists('../src/RopeTipMotionGuard.cs')" />
+    <Compile Include="../src/RopePhysicsCore.cs" Link="Production/RopePhysicsCore.cs" />
+    <Compile Include="../src/RopeRouteCore.cs" Link="Production/RopeRouteCore.cs" />
+    <Compile Include="../src/RopeSecondaryVisual.cs" Link="Production/RopeSecondaryVisual.cs" />
+    <Compile Include="../src/RopeReelVisualPath.cs" Link="Production/RopeReelVisualPath.cs" />
+    <Compile Include="../src/RopeReelEffect.cs" Link="Production/RopeReelEffect.cs" />
+    <Compile Include="../src/RopeRenderer.cs" Link="Production/RopeRenderer.cs" />
+    <Compile Include="../src/RopeCollisionGeometry.cs" Link="Production/RopeCollisionGeometry.cs" />
+    <Compile Include="../src/RopeSyncSnapshot.cs" Link="Production/RopeSyncSnapshot.cs" />
+    <Compile Include="../src/SoftRopeVisual.cs" Link="Production/SoftRopeVisual.cs" />
+    <Compile Include="../src/TerrainRope.cs" Link="Production/TerrainRope.cs" />
+    <Compile Include="../src/RopeTether.cs" Link="Production/RopeTether.cs" />
+    <Compile Include="../src/RopeSyncBridge.cs" Link="Production/RopeSyncBridge.cs" />
+  </ItemGroup>
+</Project>
