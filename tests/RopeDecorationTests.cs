@@ -22,6 +22,7 @@ public static class RopeDecorationTests
             yield return ("decoration-production-default-index-captured-once", DefaultIndex);
             yield return ("decoration-production-unheld-poses-active-long-rope-short-tail", PosesAndLongRope);
             yield return ("decoration-resting-hand", RestingHand);
+            yield return ("decoration-draped-tail-ground", DrapedTailGround);
             yield return ("decoration-active-rope-hand", ActiveRopeHand);
             yield return ("decoration-production-grasp-zero-one-other-hand", HeldHands);
             yield return ("decoration-production-hand-switch-other-item-read-only", SwitchHands);
@@ -233,6 +234,28 @@ public static class RopeDecorationTests
             Visible(f);
             RecordedTail(f, Frame(new Vector2(100, 200), Vector2.up, 0.5f, 52), Vector2.zero);
             Require(f.Leaser.sprites!.Length == 4, "姿态切换追加了手连或缠绕");
+        }
+    }
+
+    private static void DrapedTailGround()
+    {
+        var room = new Room(20,10);
+        for (int x=0;x<20;x++) room.SetTile(x,1,Room.Tile.TerrainType.Solid);
+        var world = new RoomRopeCollisionWorld(room);
+        world.BeginRouteFrame(new RopeTetherConfig());
+        foreach (var direction in new[] { new Vector2(0,-1), new Vector2(-1,0) })
+        {
+            var center = direction.y < 0 ? new Vector2(150,65) : new Vector2(150,43);
+            Require(RopeDecorationGeometry.TryFrame(center,direction,.5f,47.5f,out var frame),"tail frame");
+            var colliders = new List<RopeCollider>();
+            Require(RopeDecorationGeometry.TryDrapedTail(frame,68f,.66f,world,colliders,
+                out var first,out var second,out var third),"draped tail");
+            var lines = new[]{first,second,third}.Where(l=>l.Length>0).ToArray();
+            Require(lines.Length>=2 && lines[^1].Start.y < 42f && lines[^1].End.y < 42f,"tail did not reach floor");
+            Require(lines.Sum(l=>l.Length) > 62f,"tail did not use material");
+            foreach(var line in lines)
+            foreach(var collider in colliders)
+                Require(RopeCollisionGeometry.Distance(line.Start,line.End,collider,out _,out _,out _) >= .66f,"tail intersects floor");
         }
     }
 

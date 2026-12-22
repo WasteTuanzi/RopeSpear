@@ -1,5 +1,6 @@
 using System;
 using System.Runtime.CompilerServices;
+using System.Collections.Generic;
 using RWCustom;
 using UnityEngine;
 
@@ -12,6 +13,8 @@ public sealed class RopeSpearDecorationStyle
     public bool Enabled { get; set; } = true;
     /// <summary>落地短尾的长度，单位像素。</summary>
     public float TailLength { get; set; } = 14f;
+    /// <summary>空闲矛的尾绳是否随重力垂向地面并沿地形裁切。默认 false 保留旧短尾外观。</summary>
+    public bool DrapeTail { get; set; }
     /// <summary>装饰绳半宽，单位像素。</summary>
     public float HalfWidth { get; set; } = 0.7f;
     /// <summary>矛尾与另一只手的最大连接距离；非有限或非正值回退短尾。</summary>
@@ -32,6 +35,7 @@ public sealed class RopeSpearDecorationStyle
 /// </summary>
 public sealed class RopeSpearDecoration
 {
+    private static readonly RopeTetherConfig DrapeCollisionConfig = new() { CreatureCollision = false };
     private readonly ConditionalWeakTable<RoomCamera.SpriteLeaser, LeaserResources> _resources = new();
 
     private sealed class LeaserResources
@@ -43,6 +47,8 @@ public sealed class RopeSpearDecoration
         internal bool Retired;
         internal readonly FShader? DefaultShader;
         internal readonly FAtlasElement DefaultElement;
+        internal RoomRopeCollisionWorld? TailWorld;
+        internal readonly List<RopeCollider> TailColliders = new();
 
         internal LeaserResources(RoomCamera camera, int shaftIndex)
         {
@@ -141,9 +147,24 @@ public sealed class RopeSpearDecoration
             && RopeDecorationGeometry.TryHandSegment(frame.Tail, hand, 1, style.HalfWidth, out second)
             && RopeDecorationGeometry.TryHandSegment(frame.Tail, hand, 2, style.HalfWidth, out third);
         // 全部几何先生成，失败时整条回退短尾，不让已绘制的连手段残留。
-        if (!connected && !(RopeDecorationGeometry.TryTailSegment(frame, 0, style.TailLength, style.HalfWidth, out first)
-            && RopeDecorationGeometry.TryTailSegment(frame, 1, style.TailLength, style.HalfWidth, out second)
-            && RopeDecorationGeometry.TryTailSegment(frame, 2, style.TailLength, style.HalfWidth, out third))) return;
+        if (!connected)
+        {
+            if (style.DrapeTail && spear.mode != Weapon.Mode.Carried && spear.mode != Weapon.Mode.OnBack)
+            {
+                if (resources.TailWorld == null || resources.TailWorld.Room != spear.room)
+                    resources.TailWorld = new RoomRopeCollisionWorld(spear.room);
+                resources.TailWorld.BeginRouteFrame(DrapeCollisionConfig);
+                if (!RopeDecorationGeometry.TryDrapedTail(frame, style.TailLength, style.HalfWidth,
+                    resources.TailWorld, resources.TailColliders, out first, out second, out third)) return;
+            }
+            else
+            {
+                float tailLength = style.DrapeTail ? Math.Min(14f, style.TailLength) : style.TailLength;
+                if (!(RopeDecorationGeometry.TryTailSegment(frame, 0, tailLength, style.HalfWidth, out first)
+                    && RopeDecorationGeometry.TryTailSegment(frame, 1, tailLength, style.HalfWidth, out second)
+                    && RopeDecorationGeometry.TryTailSegment(frame, 2, tailLength, style.HalfWidth, out third))) return;
+            }
+        }
         var texture = !string.IsNullOrEmpty(style.TextureElement) && Futile.atlasManager.DoesContainElementWithName(style.TextureElement)
             ? Futile.atlasManager.GetElementWithName(style.TextureElement) : resources.DefaultElement;
         foreach (var line in resources.Lines)
@@ -295,6 +316,7 @@ public sealed class RopeSpearDecoration
 
     private static bool DrawLine(FSprite sprite, RopeDecorationGeometry.Line line, Color color, Vector2 camPos)
     {
+        if (line.Length <= 0f) { sprite.isVisible = false; return true; }
         var start = line.Start - camPos;
         if (!RopeDecorationGeometry.Finite(start) || !RopeDecorationGeometry.Finite(line.End - camPos)) return false;
         sprite.x = start.x;

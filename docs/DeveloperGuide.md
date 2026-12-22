@@ -88,7 +88,7 @@ protected override RopeTetherConfig CreateConfig()
 
 ## 5. 自定义武器外观
 
-覆盖 SpearSpriteLength 使碰撞、矛尾和绘制长度一致。覆盖 DecorationShaftSpriteIndex 指定矛身精灵。普通矛继续调用 base.DrawSprites；自行绘制网格时在初始化末尾调用 InitializeRopeDecoration，在 AddToContainer 后调用 RefreshRopeDecorationContainer，在自定义 DrawSprites 后调用 DrawRopeDecoration(..., useSpriteVibration: false)。示例为魔王鹫矛的曲面网格接入。
+覆盖 SpearSpriteLength 使碰撞、矛尾和绘制长度一致。可覆盖 GroundSlideFriction 增加非主动回收阶段的接地切向摩擦（0..1）。DecorationStyle 中 TailLength 控制装饰尾绳长度，DrapeTail=true 时空闲尾绳会垂向地面并进行实体地形裁切（垂落长度上限 160 像素）。覆盖 DecorationShaftSpriteIndex 指定矛身精灵。普通矛继续调用 base.DrawSprites；自行绘制网格时在初始化末尾调用 InitializeRopeDecoration，在 AddToContainer 后调用 RefreshRopeDecorationContainer，在自定义 DrawSprites 后调用 DrawRopeDecoration(..., useSpriteVibration: false)。示例为魔王鹫矛的曲面网格接入。
 
 ## 6. 状态、事件与联机
 

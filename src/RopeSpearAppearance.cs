@@ -49,7 +49,9 @@ public sealed class StandardRopeSpear : RopeSpear
 {
     private readonly RopeSpearDecorationStyle appearance = new()
     {
-        HalfWidth = 0.53f,
+        HalfWidth = 0.66f,
+        TailLength = 68f,
+        DrapeTail = true,
         Color = RopeSpearAppearance.VultureWireColor,
         TextureElement = RopeSpearAppearance.BraidedTextureElement
     };
@@ -58,10 +60,12 @@ public sealed class StandardRopeSpear : RopeSpear
         : base(abstractPhysicalObject, world) { }
 
     protected override RopeSpearDecorationStyle DecorationStyle => appearance;
+    protected override float GroundSlideFriction => 0.32f;
 
     protected override RopeTetherConfig CreateConfig()
     {
         var config = base.CreateConfig();
+        config.MaxLength = 680f;
         config.RopeColor = RopeSpearAppearance.VultureWireColor;
         config.RopeTextureElement = RopeSpearAppearance.BraidedTextureElement;
         config.RopeTextureRepeatLength = RopeSpearAppearance.BraidedRepeatLength;

@@ -18,7 +18,7 @@ public sealed class RopeSpearPlugin : BaseUnityPlugin
 {
     public const string ModId = "tuanzi.ropespear";
     public const string ModName = "RopeSpear";
-    public const string Version = "0.3.10";
+    public const string Version = "0.3.11";
 
     private static bool contentRegistered;
     private bool _enabled;

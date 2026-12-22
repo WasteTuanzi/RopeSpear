@@ -89,7 +89,7 @@ Use a shader from the game's rainWorld.Shaders dictionary or your own registered
 
 ## 5. Custom sprites
 
-Override SpearSpriteLength to match the rendered shaft and DecorationShaftSpriteIndex to identify the shaft sprite. For normal spear sprites call base.DrawSprites. For a custom mesh, call InitializeRopeDecoration after sprite initialization, RefreshRopeDecorationContainer after adding the sprites to their container, and DrawRopeDecoration after your custom draw logic (useSpriteVibration: false). These hooks manage the short decorative rope.
+Override SpearSpriteLength to match the rendered shaft and DecorationShaftSpriteIndex to identify the shaft sprite. GroundSlideFriction adds passive ground damping (0..1). Set DecorationStyle.DrapeTail to true to let the idle tail hang toward and clip against terrain, using TailLength (capped at 160 pixels in drape mode). For normal spear sprites call base.DrawSprites. For a custom mesh, call InitializeRopeDecoration after sprite initialization, RefreshRopeDecorationContainer after adding the sprites to their container, and DrawRopeDecoration after your custom draw logic (useSpriteVibration: false). These hooks manage the short decorative rope.
 
 ## 6. Lifecycle and multiplayer
 

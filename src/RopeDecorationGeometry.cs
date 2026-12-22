@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Tuanzi.RopeSpear;
@@ -81,6 +82,66 @@ internal static class RopeDecorationGeometry
             start = end;
         }
         return true;
+    }
+
+    // Three bounded cosmetic spans: leave the shaft, fall under gravity,
+    // then lay remaining material along the ground. No physical rope or forces.
+    internal static bool TryDrapedTail(SpearFrame frame, float length, float halfWidth,
+        IRopeCollisionWorld world, List<RopeCollider> colliders, out Line first, out Line second, out Line third)
+    {
+        first = second = third = default;
+        if (!Finite(frame.Tail) || !Finite(frame.Direction) || frame.Direction.sqrMagnitude < .01f
+            || !Finite(length) || length <= 0f || !Finite(halfWidth) || halfWidth <= 0f) return false;
+        length = Math.Min(160f, length);
+        float radius = halfWidth + .12f;
+        var margin = new Vector2(length + radius, length + radius);
+        colliders.Clear();
+        world.Query(frame.Tail-margin, frame.Tail+margin, colliders);
+        if (colliders.Count > 128) return false;
+
+        bool Clear(Vector2 a, Vector2 b)
+        {
+            foreach (var collider in colliders)
+            {
+                if (RopeCollisionGeometry.Distance(a,b,collider,out _,out _,out _) < radius) return false;
+            }
+            return true;
+        }
+
+        Vector2 Clip(Vector2 a, Vector2 b)
+        {
+            if (Clear(a,b)) return b;
+            float lo = 0f, hi = 1f;
+            for (int i = 0; i < 10; i++)
+            {
+                float mid = (lo + hi) * .5f;
+                if (Clear(a,a+(b-a)*mid)) lo = mid;
+                else hi = mid;
+            }
+            return a+(b-a)*lo;
+        }
+
+        var start = frame.Tail;
+        if (!Clear(start,start)) return false;
+        var outward = -frame.Direction;
+        float side = outward.x < -.05f ? -1f : 1f;
+        float lead = Math.Min(9f, length*.2f);
+        var exit = (outward*.65f + new Vector2(side*.85f,-.12f)).normalized;
+        var elbow = Clip(start,start+exit*lead);
+        if (Vector2.Distance(start,elbow) < .1f)
+            elbow = Clip(start,start+new Vector2(side,0f)*lead);
+        float remaining = length-Vector2.Distance(start,elbow);
+        float drop = Math.Max(0f,remaining-Math.Min(4f,remaining*.15f));
+        var fall = new Vector2(side*.18f,-1f).normalized;
+        var wanted = elbow+fall*drop;
+        var floor = Clip(elbow,wanted);
+        bool landed = Vector2.Distance(floor,wanted) > .1f;
+        remaining = Math.Max(0f,remaining-Vector2.Distance(elbow,floor));
+        var end = Clip(floor,floor+(landed ? new Vector2(side,0f) : fall)*remaining);
+        TryLine(start,elbow,halfWidth,out first);
+        TryLine(elbow,floor,halfWidth,out second);
+        TryLine(floor,end,halfWidth,out third);
+        return first.Length > 0f || second.Length > 0f || third.Length > 0f;
     }
 
     internal static bool TryHandSegment(Vector2 tail, Vector2 hand, int segment, float halfWidth, out Line line)

@@ -66,6 +66,9 @@ public class RopeSpear : Spear
     /// <summary>矛精灵真实高度（像素）。见 Assembly-CSharp/Spear.cs：pivot 在正中时半长 26 → 全高 52。</summary>
     protected virtual float SpearSpriteLength => 52f;
 
+    /// <summary>自由矛接地时额外消耗的切向速度比例（0..1）。只作用于非主动回收阶段，默认 0。</summary>
+    protected virtual float GroundSlideFriction => 0f;
+
     // Spear.Update 在 Free 态会因移动 >6px 触发 SetRandomSpin，落地还会强制随机平放朝向
     // （Spear.cs:237-259），会把我们由力矩算出的朝向覆盖掉。这两个 private 字段需要压住。
     private static readonly System.Reflection.FieldInfo? SpinningField =
@@ -324,6 +327,12 @@ public class RopeSpear : Spear
             }
         }
         GuardNativeRopeRotation(nativeTether, nativeGeneration, nativeRotation);
+        // Native surfaceFriction has different meanings on flat tiles and slopes.
+        // Additional passive floor damping preserves airborne momentum and winch traction.
+        if (mode == Weapon.Mode.Free && grabbedBy.Count == 0 && !_reelingPose
+            && firstChunk.ContactPoint.y < 0 && GroundSlideFriction > 0f
+            && Tether?.Winching != true && RopeSyncBridge.IsLocal(this))
+            firstChunk.vel = RopeTipMotionGuard.SurfaceMotion(firstChunk.vel, new Vector2(0f,-1f), GroundSlideFriction);
         if (grabbedBy.Count > 0) _deferredBegin.Cancel();
         else
         {
