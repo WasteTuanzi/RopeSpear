@@ -1,7 +1,7 @@
 {
   "id": "tuanzi.ropespear",
   "name": "Rope Spear (Library)",
-  "version": "0.3.9",
+  "version": "0.3.10",
   "authors": "WasteTuanzi",
   "description": "绳索矛与开发者依赖库。投出后按拾取键回收，支持自然下垂、绕角与矛尾受力。<LINE>Retractable spear and reusable rope library. Press pickup to reel in. Terrain wrapping, sag and spear torque.<LINE>Requires Fisobs. Rain Meadow sync adapter included; use matching versions.<LINE>Source / 源码: github.com/WasteTuanzi/RopeSpear",
   "requirements": [

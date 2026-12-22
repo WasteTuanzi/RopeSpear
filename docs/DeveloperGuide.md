@@ -56,6 +56,7 @@ public sealed class MySpear : RopeSpear
 | TerrainCollision / CollisionSlopes | 实体地形、斜坡碰撞 |
 | RopeColor | 长绳乘色 |
 | RopeTextureElement / RopeShader | 可选图集元素与 Futile shader |
+| RopeTextureRepeatLength | 纹理重复周期（游戏像素），0 表示整绳映射一次 |
 
 游戏物理频率约 40 Hz。旧兼容字段请查看 RopeTetherConfig 的 XML summary，标记已弃用的字段不参与当前求解。
 
@@ -83,7 +84,7 @@ protected override RopeTetherConfig CreateConfig()
 }
 ```
 
-可使用游戏 rainWorld.Shaders 字典中的 shader，或自行注册的 Futile FShader。长绳贴图沿实际显示链累计弧长映射，完整贴图覆盖整条绳；短绳每段映射一次。shader 由 Futile 接管材质与批处理。默认 null 使用纯色和默认 shader；缺失图集元素回退纯色。长绳样式应在创建连接前确定，短绳样式可实时修改。自定义 shader 应尊重顶点色、透明度及 Futile 网格 UV。使用 Color.white 可避免改变贴图原色。
+可使用游戏 rainWorld.Shaders 字典中的 shader，或自行注册的 Futile FShader。长绳贴图沿实际显示链累计弧长映射，默认完整贴图覆盖整条绳；短绳每段映射一次。若使用占满独立图集且纵向 WrapMode 为 Repeat 的贴图，可设置 RopeTextureRepeatLength 为正值，令纹路按弧长重复。内置示例 StandardRopeSpear 使用 RopeSpearAppearance.BraidedTextureElement 和 BraidedRepeatLength（12 像素），纯色配置仍是基础 API 默认值。shader 由 Futile 接管材质与批处理。默认 null 使用纯色和默认 shader；缺失图集元素回退纯色。长绳样式应在创建连接前确定，短绳样式可实时修改。自定义 shader 应尊重顶点色、透明度及 Futile 网格 UV。使用 Color.white 可避免改变贴图原色。
 
 ## 5. 自定义武器外观
 

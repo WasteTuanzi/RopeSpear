@@ -58,6 +58,7 @@ All lengths are in game pixels; a physics tick is approximately 1/40 second.
 | MaxWrapPoints / RouteMaxOperations / RouteMaxColliderTests | Corner and route budgets |
 | TerrainCollision / CollisionSlopes | Solid and slope collision |
 | RopeColor / RopeTextureElement / RopeShader | Long rope tint, optional atlas element and shader |
+| RopeTextureRepeatLength | Repeat period in game pixels; zero maps the whole texture once |
 
 For precise field semantics see [RopeTetherConfig](../src/RopeTetherConfig.cs) and its generated XML documentation. Deprecated compatibility fields are not consumed by the current solver.
 
@@ -84,7 +85,7 @@ protected override RopeTetherConfig CreateConfig()
 }
 ```
 
-Use a shader from the game's rainWorld.Shaders dictionary or your own registered Futile FShader. The long rope maps the full texture over its rendered arc length; each short decoration segment maps the full texture once. Null settings use the default solid-color rendering and shader, and missing atlas elements fall back to solid color. Set long-rope appearance before creating the connection. White tint preserves original texture color.
+Use a shader from the game's rainWorld.Shaders dictionary or your own registered Futile FShader. By default the long rope maps the full texture over its rendered arc length; each short decoration segment maps the full texture once. For an element occupying an entire dedicated texture with vertical wrap mode Repeat, set RopeTextureRepeatLength to a positive world-space period. The built-in StandardRopeSpear uses RopeSpearAppearance.BraidedTextureElement and BraidedRepeatLength (12 pixels) as an example. The base API defaults to solid color. Null settings use the default solid-color rendering and shader, and missing atlas elements fall back to solid color. Set long-rope appearance before creating the connection. White tint preserves original texture color.
 
 ## 5. Custom sprites
 

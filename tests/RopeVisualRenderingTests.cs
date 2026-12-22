@@ -12,6 +12,8 @@ internal static class RopeVisualRenderingTests
         get
         {
             yield return ("visual-texture-shader-uv", TextureShader);
+            yield return ("visual-texture-repeat-arc", () => TextureRepeat(true));
+            yield return ("visual-texture-repeat-unsafe-fallback", () => TextureRepeat(false));
             yield return ("visual-spear-one-tick-hold", OneTickHold);
             yield return ("visual-spear-entry-animation", EntryAnimation);
             yield return ("visual-render-production-consumer-no-integration", RendererConsumer);
@@ -65,6 +67,31 @@ internal static class RopeVisualRenderingTests
             Check(mesh.isVisible && ReferenceEquals(mesh.shader,shader) && count>=2,"texture shader");
             Check(mesh.UVvertices[0].x==0 && mesh.UVvertices[1].x==1
                 && Math.Abs(mesh.UVvertices[(count-2)*4+2].y-1)<0.001f,"arc length UV");
+        }
+        finally { tether.Release(); }
+    }
+
+    private static void TextureRepeat(bool repeatable)
+    {
+        var room = new Room(30,20);
+        var tip = new PhysicalObject(new BodyChunk(V(240,100),2f)){room=room};
+        var cfg = new RopeTetherConfig
+        {
+            RopeTextureElement = repeatable ? "repeat-rope" : "test-rope",
+            RopeTextureRepeatLength = 10f
+        };
+        var tether = new RopeTether(room,tip,V(40,100),cfg);
+        try
+        {
+            tether.Begin(tether.Origin);
+            tether.Update(false,false);
+            var mesh = Mesh(new RopeRenderer(room,tether),room,out _,out _);
+            var path = new Vector2[256];
+            int count = tether.Visual!.CopySecondaryRenderPath(path);
+            float length = 0f;
+            for (int i=1; i<count; i++) length += Vector2.Distance(path[i-1],path[i]);
+            float end = mesh.UVvertices[(count-2)*4+2].y;
+            Check(Math.Abs(end - (repeatable ? length/10f : 1f)) < .001f,"repeat arc");
         }
         finally { tether.Release(); }
     }

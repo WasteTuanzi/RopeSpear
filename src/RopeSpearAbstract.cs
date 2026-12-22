@@ -14,7 +14,7 @@ public class RopeSpearAbstract : AbstractSpear
 
     public override void Realize()
     {
-        realizedObject ??= new RopeSpear(this, world);
+        realizedObject ??= new StandardRopeSpear(this, world);
         base.Realize();
     }
 

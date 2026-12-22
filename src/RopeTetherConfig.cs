@@ -183,6 +183,9 @@ public sealed class RopeTetherConfig
     /// <summary>可选已注册 Futile 图集元素名。贴图横向为绳宽，纵向为完整绳长；null 使用纯色。创建 renderer 前设置。</summary>
     public string? RopeTextureElement;
 
+    /// <summary>可选贴图重复周期（游戏像素）。正值仅用于占满独立图集且纵向 Repeat 的贴图；其他情况沿整条绳映射一次。默认 0。</summary>
+    public float RopeTextureRepeatLength;
+
     /// <summary>可选 Futile shader，可使用游戏已有 shader 或开发者注册的自定义 shader。null 使用默认渲染材质。</summary>
     public FShader? RopeShader;
 

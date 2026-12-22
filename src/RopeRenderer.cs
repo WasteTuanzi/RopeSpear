@@ -15,6 +15,7 @@ public sealed class RopeRenderer : CosmeticSprite
     private readonly Vector2[] _renderPath = new Vector2[MaxSegments + 1];
     private Color _color;
     private bool _textured;
+    private float _textureRepeatLength;
     private int _lastCount, _lastClock, _lastGeneration;
     private long _lastTerrain;
     private float _lastWidth;
@@ -47,6 +48,13 @@ public sealed class RopeRenderer : CosmeticSprite
         var mesh = _textured
             ? TriangleMesh.MakeLongMesh(MaxSegments, false, true, texture!)
             : TriangleMesh.MakeLongMesh(MaxSegments, false, true);
+        var element = mesh.element;
+        float repeat = _cfg.RopeTextureRepeatLength;
+        // Out-of-range UVs are safe only for a dedicated repeat-enabled texture.
+        _textureRepeatLength = _textured && repeat >= 1f && repeat <= 10000f
+            && element.uvBottomLeft.x == 0f && element.uvBottomLeft.y == 0f
+            && element.uvTopRight.x == 1f && element.uvTopRight.y == 1f
+            && element.atlas?.texture?.wrapModeV == TextureWrapMode.Repeat ? repeat : 0f;
         if (_cfg.RopeShader != null) mesh.shader = _cfg.RopeShader;
         for (var i = 0; i < mesh.verticeColors.Length; i++) mesh.verticeColors[i] = _color;
         mesh.isVisible = false;
@@ -128,7 +136,7 @@ public sealed class RopeRenderer : CosmeticSprite
         int segments = pointCount - 1;
         mesh.isVisible = true;
         float totalLength = 0f;
-        if (_textured)
+        if (_textured && _textureRepeatLength == 0f)
             for (int i = 1; i < pointCount; i++)
                 totalLength += Vector2.Distance(_renderPath[i-1], _renderPath[i]);
         float traveled = 0f;
@@ -146,14 +154,15 @@ public sealed class RopeRenderer : CosmeticSprite
             mesh.MoveVertice(v + 3, current + offset);
             if (_textured)
             {
-                float from = totalLength > 0f ? traveled / totalLength : 0f;
+                float divisor = _textureRepeatLength > 0f ? _textureRepeatLength : totalLength;
+                float from = divisor > 0f ? traveled / divisor : 0f;
                 traveled += delta.magnitude;
-                float to = totalLength > 0f ? traveled / totalLength : 0f;
+                float to = divisor > 0f ? traveled / divisor : 0f;
                 var element = mesh.element;
-                mesh.UVvertices[v] = Vector2.Lerp(element.uvBottomLeft, element.uvTopLeft, from);
-                mesh.UVvertices[v+1] = Vector2.Lerp(element.uvBottomRight, element.uvTopRight, from);
-                mesh.UVvertices[v+2] = Vector2.Lerp(element.uvBottomLeft, element.uvTopLeft, to);
-                mesh.UVvertices[v+3] = Vector2.Lerp(element.uvBottomRight, element.uvTopRight, to);
+                mesh.UVvertices[v] = element.uvBottomLeft + (element.uvTopLeft - element.uvBottomLeft) * from;
+                mesh.UVvertices[v+1] = element.uvBottomRight + (element.uvTopRight - element.uvBottomRight) * from;
+                mesh.UVvertices[v+2] = element.uvBottomLeft + (element.uvTopLeft - element.uvBottomLeft) * to;
+                mesh.UVvertices[v+3] = element.uvBottomRight + (element.uvTopRight - element.uvBottomRight) * to;
             }
             previous = current;
         }

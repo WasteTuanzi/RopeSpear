@@ -267,8 +267,12 @@ public sealed class FContainer : FNode
 }
 
 public class FShader { }
+public enum TextureWrapMode { Clamp, Repeat }
+public class TestTexture { public TextureWrapMode wrapModeV; }
+public class FAtlas { public TestTexture texture = new(); }
 public class FAtlasElement
 {
+    public FAtlas atlas = new();
     public Vector2 sourceSize = new(1,1);
     public Vector2 uvBottomLeft, uvTopLeft = new(0,1), uvBottomRight = new(1,0), uvTopRight = new(1,1);
 }
@@ -277,8 +281,13 @@ public static class Futile
     public static readonly AtlasManager atlasManager = new();
     public class AtlasManager
     {
-        public bool DoesContainElementWithName(string name) => name == "test-rope";
-        public FAtlasElement GetElementWithName(string name) => new();
+        public bool DoesContainElementWithName(string name) => name == "test-rope" || name == "repeat-rope";
+        public FAtlasElement GetElementWithName(string name)
+        {
+            var element = new FAtlasElement();
+            if (name == "repeat-rope") element.atlas.texture.wrapModeV = TextureWrapMode.Repeat;
+            return element;
+        }
     }
 }
 public class FSprite : FNode
@@ -296,7 +305,7 @@ public sealed class TriangleMesh : FSprite
     public Vector2[] vertices = Array.Empty<Vector2>();
     public Color[] verticeColors = Array.Empty<Color>();
     public static TriangleMesh MakeLongMesh(int segments, bool pointyTip, bool customColors, string texture = "Futile_White") =>
-        new() { vertices = new Vector2[segments * 4], UVvertices = new Vector2[segments * 4], verticeColors = new Color[segments * 4] };
+        new() { vertices = new Vector2[segments * 4], UVvertices = new Vector2[segments * 4], verticeColors = new Color[segments * 4], element = Futile.atlasManager.GetElementWithName(texture) };
     public void MoveVertice(int index, Vector2 value) => vertices[index] = value;
 }
 public sealed class RoomPalette { public Color fogColor; }

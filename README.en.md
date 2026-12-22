@@ -8,7 +8,7 @@ A retractable rope spear for Rain World and a reusable library for custom weapon
 
 ## Gameplay
 
-Throw the spear, then press pickup to reel it in. The rope hangs under gravity when slack, wraps around solid terrain and slopes, and applies force and torque to the spear. It can break after sustained jamming. The included spear is available from the Sandbox item selection.
+Throw the spear, then press pickup to reel it in. The rope hangs under gravity when slack, wraps around solid terrain and slopes, and applies force and torque to the spear. It can break after sustained jamming. The included spear is available from the Sandbox item selection and demonstrates a warm-brown braided texture with a fixed 12-pixel repeat period. The developer API defaults to solid color.
 
 ## Choose an API
 

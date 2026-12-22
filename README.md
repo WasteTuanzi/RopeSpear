@@ -17,7 +17,9 @@
 
 新调用方直接引用 `RopeBase.dll`。只有继承具体 `RopeSpear` 或使用其内容类型时才额外引用内容 DLL。程序集类型转发不等于已经验证所有第三方旧二进制、Mono 加载器和联机组合；发布前仍应在真实环境复验。
 
-## 0.3.9 绳索矛
+## 0.3.10 绳索矛
+
+内置标准绳矛演示暖棕色绞股纹理，按实际弧长每 12 像素重复一张纹理。开发者基础 API 默认仍使用纯色，可选择 RopeSpearAppearance 的内置纹理或自己的独立图集和 shader。
 
 投掷后按拾取键收线。普通收线持续缩短已放出的材料长度，按实时路线对矛尾施加拉力和力矩，不改玩家速度。碰到凸角时，矛身中心需要绕过拐点，收线方向会考虑杆长与身体半径。自由矛平移时检查整杆扫掠。进入管道时沿已验证路线用最多 6 个物理帧加速再减速收回，原生运输开始时完成抓握，不在旧房间生成收尾动画。路线无法验证时，矛留在原房间。
 
@@ -142,7 +144,7 @@ dotnet run --project tests/RopeSpear.OfflineTests.csproj -c Release -- --repeat 
 - 安装绳矛必须同时安装这两个 DLL，不能只覆盖较小的新内容 DLL而遗漏基础库。
 - 基础库消费者只引用／使用基础 DLL；沙盒绳矛另需启用内容与 Fisobs。
 - 文件存在、哈希一致、游戏启动标识实际加载、实机玩法验证是不同证据层级。
-- 启动日志应出现 RopeSpear 0.3.9 和 Catenary / terrain winch / Meadow EntityData。
+- 启动日志应出现 RopeSpear 0.3.10 和 Catenary / terrain winch / Meadow EntityData。
 
 ## 雨甸
 
